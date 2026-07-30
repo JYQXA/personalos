@@ -8,40 +8,53 @@
 <title>PersonalOS · 个人工作台</title>
 <style>
 /* ============================================================
-   莫兰迪配色体系 · Morandi Palette
-   各功能区色块彼此呼应：低饱和、灰调、高级感
+   藏红花 Saffron + 紫外光 Ultra Violet 配色体系
+   黄 + 紫 + 深紫 + 猎人绿，复古神秘森林感
    ============================================================ */
 :root{
-  /* 基底 */
-  --bg:#EDE9E3;            /* 燕麦米背景，温润不刺眼 */
-  --surface:#F7F4EF;       /* 卡片底 */
-  --surface-2:#E8E3DC;     /* 次级面 */
-  --ink:#3A3733;           /* 主文字 · 暖灰褐 */
-  --ink-2:#7A746C;         /* 次文字 */
-  --ink-3:#A8A299;         /* 弱文字 */
-  --line:#DDD7CE;          /* 分隔线 */
-  --line-2:#E4DFD7;
+  /* 基底 · 暖米黄背景，复古纸感 */
+  --bg:#F5EBD0;            /* 暖米黄主背景 */
+  --surface:#FCF6E4;       /* 卡片底 · 更白 */
+  --surface-2:#EBDDB8;     /* 次级面 · 藏红浅 */
+  --ink:#2C263F;           /* 主文字 · 深紫 */
+  --ink-2:#5A4F6E;         /* 次文字 */
+  --ink-3:#8A809A;         /* 弱文字 */
+  --line:#DCCDA0;          /* 分隔线 */
+  --line-2:#E8DBB4;
 
-  /* 莫兰迪功能色（彼此呼应，均带灰调） */
-  --c-home:#8B95A3;        /* 雾霾蓝灰 · 首页 */
-  --c-study:#9B8AA4;       /* 灰紫 · 学习 */
-  --c-work:#7E94A3;        /* 雾霾蓝 · 工作 */
-  --c-life:#8FA68B;        /* 鼠尾草绿 · 生活 */
-  --c-mood:#C19A9A;        /* 灰玫瑰粉 · 情绪 */
-  --c-hot:#B89B7A;         /* 陶土橙 · 热点 */
+  /* 五大主色 */
+  --c-saffron:#F8C662;     /* 藏红花黄 · 主色 */
+  --c-violet:#595082;      /* 紫外光 */
+  --c-dark:#2C263F;        /* 深紫 */
+  --c-hunter:#41644A;      /* 猎人绿 */
+  --c-darkgreen:#213722;   /* 暗绿 */
 
-  /* 派生柔色（功能色 + 透明度） */
-  --c-home-soft:#E4E7EA;
-  --c-study-soft:#EAE5ED;
-  --c-work-soft:#E2E8EB;
-  --c-life-soft:#E6ECE4;
-  --c-mood-soft:#F0E4E4;
-  --c-hot-soft:#EFE7DA;
+  /* 功能色 */
+  --c-home:#F8C662;        /* 藏红花黄 · 首页 */
+  --c-study:#595082;       /* 紫外光 · 学习 */
+  --c-work:#C97B4E;        /* 赤陶 · 工作 */
+  --c-life:#41644A;        /* 猎人绿 · 生活 */
+  --c-mood:#A85878;        /* 玫瑰紫 · 情绪 */
+  --c-hot:#2C263F;         /* 深紫 · 热点 */
+  --c-read:#7A6D9A;        /* 浅紫 · 阅读 */
+  --c-pomo:#D85D4E;        /* 砖红 · 番茄钟 */
+  --c-habit:#41644A;       /* 猎人绿 · 习惯打卡 */
+
+  /* 派生柔色 */
+  --c-home-soft:#FAE3B5;
+  --c-study-soft:#D4D0E0;
+  --c-work-soft:#F5DCC4;
+  --c-life-soft:#C9D6C8;
+  --c-mood-soft:#F0D5DD;
+  --c-hot-soft:#C8C2D0;
+  --c-read-soft:#DCD5E2;
+  --c-pomo-soft:#F5D2C8;
+  --c-habit-soft:#C9D6C8;
 
   --radius:16px;
   --radius-sm:10px;
-  --shadow:0 1px 2px rgba(58,55,51,.04), 0 4px 16px rgba(58,55,51,.05);
-  --shadow-fab:0 6px 20px rgba(58,55,51,.18);
+  --shadow:0 1px 2px rgba(44,38,63,.06), 0 4px 16px rgba(44,38,63,.08);
+  --shadow-fab:0 6px 20px rgba(248,198,98,.4);
   --safe-top:env(safe-area-inset-top,0px);
   --safe-bottom:env(safe-area-inset-bottom,0px);
   --sidebar-w:84px;
@@ -86,15 +99,7 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit;outlin
   overflow-y:auto;
   z-index:30;
 }
-.brand{
-  width:46px;height:46px;border-radius:13px;
-  background:linear-gradient(135deg,var(--c-study),var(--c-work));
-  color:#fff;
-  display:flex;align-items:center;justify-content:center;
-  margin-bottom:12px;flex:0 0 auto;
-  box-shadow:0 4px 12px rgba(155,138,164,.3);
-}
-.brand svg{width:24px;height:24px}
+.brand{display:none}
 .nav-item{
   width:66px;
   display:flex;flex-direction:column;align-items:center;gap:4px;
@@ -138,6 +143,28 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit;outlin
 }
 .nav-edit-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
 
+/* ===== 侧边栏拖拽重排 ===== */
+.nav-item.dragging{
+  opacity:.4;
+  background:var(--surface-2);
+  border:2px dashed var(--c-saffron);
+}
+.nav-item.drag-over-top::before,
+.nav-item.drag-over-bottom::before{
+  content:'';position:absolute;left:-2px;right:-2px;height:3px;
+  background:var(--c-saffron);border-radius:2px;z-index:5;
+}
+.nav-item.drag-over-top::before{top:-3px}
+.nav-item.drag-over-bottom::before{bottom:-3px}
+.drag-hint{
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);
+  background:var(--c-dark);color:#F5EBD0;padding:8px 16px;border-radius:20px;
+  font-size:12px;font-weight:600;z-index:200;
+  box-shadow:0 4px 16px rgba(44,38,63,.3);
+  display:flex;align-items:center;gap:6px;
+}
+.drag-hint::before{content:'↕';font-size:14px}
+
 /* ===== 主区 ===== */
 .main{
   flex:1 1 auto;
@@ -171,7 +198,7 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit;outlin
 }
 
 /* ============================================================
-   首页统计卡（莫兰迪四色）
+   首页统计卡（蓝色系四色）
    ============================================================ */
 .stats-grid{
   display:grid;
@@ -201,6 +228,44 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit;outlin
 .rate-ring svg{transform:rotate(-90deg)}
 .rate-ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--c-study)}
 
+/* ===== 首页：习惯 & 番茄钟概览 ===== */
+.overview-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:16px;
+}
+.ov-card{
+  background:var(--surface);
+  border-radius:var(--radius);
+  padding:14px;
+  box-shadow:var(--shadow);
+  position:relative;
+  cursor:pointer;
+  transition:transform .15s;
+}
+.ov-card:active{transform:scale(.98)}
+.ov-card .ov-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ov-card .ov-t{font-size:12px;font-weight:600;color:var(--ink-2)}
+.ov-card .ov-ico{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:7px}
+.ov-card .ov-ico svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.ov-card .ov-big{font-size:24px;font-weight:700;letter-spacing:-.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ov-card .ov-sub{font-size:10px;color:var(--ink-3);margin-top:2px}
+.habit-dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.habit-dot{
+  width:18px;height:18px;border-radius:50%;
+  border:1.5px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:var(--ink-3);
+}
+.habit-dot.done{background:var(--c-habit);border-color:var(--c-habit);color:#fff}
+.habit-dot.today{border-color:var(--c-habit);border-width:2px}
+.pomo-pill{
+  display:inline-block;padding:3px 10px;border-radius:10px;
+  background:var(--c-pomo-soft);color:var(--c-pomo);
+  font-size:11px;font-weight:600;margin-top:6px;
+}
+
 /* ============================================================
    通用卡片
    ============================================================ */
@@ -226,31 +291,6 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit;outlin
   display:flex;align-items:center;gap:6px;
 }
 .section-title::before{content:'';width:14px;height:2px;border-radius:1px;background:var(--accent,var(--c-home))}
-
-/* ===== 收件箱 ===== */
-.inbox-card{
-  background:var(--surface);border-radius:var(--radius);
-  padding:16px;box-shadow:var(--shadow);margin-bottom:12px;
-  display:flex;align-items:center;justify-content:space-between;
-  cursor:pointer;
-}
-.inbox-card .left{display:flex;align-items:center;gap:12px}
-.inbox-icon{
-  width:42px;height:42px;border-radius:11px;
-  background:var(--c-home-soft);
-  display:flex;align-items:center;justify-content:center;
-  color:var(--c-home);
-}
-.inbox-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6}
-.inbox-card .meta .t{font-weight:600;font-size:15px}
-.inbox-card .meta .s{font-size:12px;color:var(--ink-3)}
-.inbox-badge{
-  background:var(--c-mood);color:#fff;
-  min-width:22px;height:22px;border-radius:11px;
-  font-size:12px;font-weight:600;
-  display:flex;align-items:center;justify-content:center;
-  padding:0 6px;
-}
 
 /* ===== 任务列表（工作 / 当日待办共用）===== */
 .task{
@@ -468,7 +508,7 @@ canvas{display:block;width:100%;touch-action:none}
   position:absolute;
   right:16px;bottom:calc(28px + var(--safe-bottom));
   width:56px;height:56px;border-radius:28px;
-  background:linear-gradient(135deg,var(--c-study),var(--c-mood));
+  background:linear-gradient(135deg,var(--c-saffron),var(--c-violet));
   color:#fff;
   display:flex;align-items:center;justify-content:center;
   box-shadow:var(--shadow-fab);
@@ -479,7 +519,7 @@ canvas{display:block;width:100%;touch-action:none}
 
 /* ===== 模态弹层 ===== */
 .mask{
-  position:fixed;inset:0;background:rgba(58,55,51,.4);
+  position:fixed;inset:0;background:rgba(44,38,63,.45);
   z-index:100;display:none;
   align-items:flex-end;justify-content:center;
 }
@@ -520,23 +560,6 @@ canvas{display:block;width:100%;touch-action:none}
 }
 .sheet .seg button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 
-/* ===== 收件箱列表 ===== */
-.inbox-item{
-  background:var(--surface);border-radius:12px;padding:14px;
-  box-shadow:var(--shadow);margin-bottom:8px;
-  border-left:3px solid var(--c-home);
-}
-.inbox-item .txt{font-size:14px;margin-bottom:8px;line-height:1.5}
-.inbox-item .meta{font-size:11px;color:var(--ink-3);display:flex;justify-content:space-between;align-items:center}
-.inbox-item .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.inbox-item .acts button{
-  font-size:11px;padding:5px 10px;border-radius:8px;
-  background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);
-  display:inline-flex;align-items:center;gap:3px;
-}
-.inbox-item .acts button svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8}
-.inbox-item .acts button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-
 .empty{text-align:center;color:var(--ink-3);font-size:13px;padding:40px 20px;line-height:1.6}
 
 /* 热点卡片 */
@@ -576,8 +599,8 @@ canvas{display:block;width:100%;touch-action:none}
 
 /* 大屏居中 */
 @media(min-width:780px){
-  .app{max-width:920px;margin:0 auto;box-shadow:0 0 40px rgba(58,55,51,.06)}
-  body{background:#E4DFD7}
+  .app{max-width:920px;margin:0 auto;box-shadow:0 0 40px rgba(44,38,63,.1)}
+  body{background:#DCCDA0}
 }
 
 /* ===== 详情页/新闻卡片 ===== */
@@ -639,16 +662,20 @@ canvas{display:block;width:100%;touch-action:none}
 }
 .news-detail .btn-open svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8}
 .news-detail .btn-back{background:var(--surface-2);color:var(--ink-2)}
+
+/* ===== 番茄钟 Canvas ===== */
+#pomoRing{display:block;margin:0 auto}
+/* ===== 习惯热力图 ===== */
+.habit-cell{aspect-ratio:1;border-radius:3px}
 </style>
 </head>
 <body>
 <div class="app">
   <!-- 侧边栏 -->
   <nav class="sidebar" id="sidebar">
-    <div class="brand" id="brandIcon"></div>
     <div class="nav-items" id="navItems"></div>
     <button class="nav-add" id="navAdd" title="新增分区"></button>
-    <button class="nav-edit-btn" id="navEdit"><span id="navEditText">编辑</span></button>
+    <button class="nav-edit-btn" id="navEdit" title="长按图标也可拖动排序"><span id="navEditText">编辑</span></button>
   </nav>
 
   <!-- 主区 -->
@@ -677,7 +704,7 @@ canvas{display:block;width:100%;touch-action:none}
 
 <script>
 /* ============================================================
-   PersonalOS v2 · 莫兰迪版
+   PersonalOS v4 · Royal Blue + Powder Blue + Bone
    ============================================================ */
 const DB={
   get(k,def){try{const v=localStorage.getItem('pos_'+k);return v?JSON.parse(v):def}catch(e){return def}},
@@ -694,7 +721,6 @@ const ICONS={
   life:'<svg viewBox="0 0 24 24"><path d="M12 21c-4-3-8-6.5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 4.5-4 8-8 11z"/><path d="M12 11c0-2 0-3 0-3"/></svg>',
   mood:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 007 0"/><circle cx="9" cy="10" r=".5" fill="currentColor"/><circle cx="15" cy="10" r=".5" fill="currentColor"/></svg>',
   hot:'<svg viewBox="0 0 24 24"><path d="M12 3c0 4-4 5-4 9a4 4 0 008 0c0-2-1-3-2-4 0 2-1 2-2 2 0-3 0-5 0-7z"/></svg>',
-  inbox:'<svg viewBox="0 0 24 24"><path d="M3 12h5l2 3h4l2-3h5"/><path d="M5 5h14l2 7v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6l2-7z"/></svg>',
   plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   check:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>',
   edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
@@ -708,6 +734,9 @@ const ICONS={
   archive:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 001 1h12a1 1 0 001-1V8"/><path d="M10 12h4"/></svg>',
   list:'<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   brand:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="#fff" stroke="none"/><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  read:'<svg viewBox="0 0 24 24"><path d="M3 5a2 2 0 012-2h5v17H5a2 2 0 01-2-2V5z"/><path d="M21 5a2 2 0 00-2-2h-5v17h5a2 2 0 002-2V5z"/></svg>',
+  pomo:'<svg viewBox="0 0 24 24"><path d="M12 3v3M7 5l2 2M17 5l-2 2"/><circle cx="12" cy="14" r="7"/><path d="M12 10v4l2 2"/></svg>',
+  habit:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14l2 2 4-4"/></svg>',
 };
 
 /* ===== 模块定义（含莫兰迪色 + 图标） ===== */
@@ -718,13 +747,15 @@ const MODULES={
   life:{ico:'life',lbl:'生活',color:'var(--c-life)',soft:'var(--c-life-soft)'},
   mood:{ico:'mood',lbl:'情绪',color:'var(--c-mood)',soft:'var(--c-mood-soft)'},
   hot:{ico:'hot',lbl:'热点',color:'var(--c-hot)',soft:'var(--c-hot-soft)'},
+  read:{ico:'read',lbl:'阅读',color:'var(--c-read)',soft:'var(--c-read-soft)'},
+  pomo:{ico:'pomo',lbl:'番茄钟',color:'var(--c-pomo)',soft:'var(--c-pomo-soft)'},
+  habit:{ico:'habit',lbl:'习惯',color:'var(--c-habit)',soft:'var(--c-habit-soft)'},
 };
 
 function initData(){
-  if(!DB.get('navs')) DB.set('navs',['home','study','work','life','mood','hot']);
+  if(!DB.get('navs')) DB.set('navs',['home','study','work','life','mood','hot','read','pomo','habit']);
   if(!DB.get('tasks')) DB.set('tasks',[]);
   if(!DB.get('daily_todos')) DB.set('daily_todos',{});
-  if(!DB.get('inbox')) DB.set('inbox',[]);
   if(!DB.get('study_tasks')){
     DB.set('study_tasks',[
       {id:1,name:'单词复习',review:'',done:false},
@@ -735,6 +766,11 @@ function initData(){
   if(!DB.get('life_records')) DB.set('life_records',[]);
   if(!DB.get('mood_records')) DB.set('mood_records',[]);
   if(!DB.get('custom_navs')) DB.set('custom_navs',[]);
+  if(!DB.get('books')) DB.set('books',[]);
+  if(!DB.get('pomo_records')) DB.set('pomo_records',[]);
+  if(!DB.get('pomo_settings')) DB.set('pomo_settings',{work:25,break:5,longBreak:15,cyclesBeforeLongBreak:4});
+  if(!DB.get('habits')) DB.set('habits',[]);
+  if(!DB.get('habit_checkin')) DB.set('habit_checkin',{}); // {habitKey: {date: true}}
   if(!DB.get('onboarded')) DB.set('onboarded',false);
 }
 
@@ -742,8 +778,15 @@ let state={
   view:'home',
   chartRange:'week',
   moodChartRange:'week',
+  pomoChartRange:'week',
   navEditing:false,
   hotTab:'cn',  // 'cn' | 'intl'
+  // 番茄钟运行状态
+  pomoMode:'work',  // 'work' | 'break' | 'longBreak'
+  pomoRunning:false,
+  pomoRemain:0,    // 剩余秒数
+  pomoCycle:0,     // 当前周期计数
+  pomoTimer:null,  // setInterval id
 };
 
 function curModule(){return MODULES[state.view]||{color:'var(--c-home)',soft:'var(--c-home-soft)',lbl:''}}
@@ -761,7 +804,6 @@ function renderSidebar(){
   const customs=DB.get('custom_navs',[]);
   const wrap=document.getElementById('navItems');
   wrap.innerHTML='';
-  document.getElementById('brandIcon').innerHTML=ICONS.brand;
   navs.forEach(key=>{
     let info;
     if(MODULES[key]) info=MODULES[key];
@@ -769,8 +811,8 @@ function renderSidebar(){
     if(!info) return;
     const el=document.createElement('button');
     el.className='nav-item'+(state.view===key?' active':'')+(MODULES[key]?'':' custom')+(state.navEditing?' editing':'');
+    el.dataset.key=key;
     el.style.setProperty('--accent',info.color);
-    if(state.view===key) el.style.setProperty('--accent',info.color);
     el.innerHTML=`<span class="ico">${ICONS[info.ico]||ICONS.list}</span><span class="lbl">${info.lbl}</span>${MODULES[key]?'':`<span class="del" data-key="${key}">×</span>`}`;
     el.onclick=()=>{
       if(state.navEditing){
@@ -786,8 +828,118 @@ function renderSidebar(){
       }
       go(key);
     };
+    // 长按 0.4 秒进入拖拽模式
+    attachDragHandlers(el);
     wrap.appendChild(el);
   });
+}
+
+/* ===== 侧边栏拖拽重排 ===== */
+let dragTimer=null, dragSrc=null, dragHintEl=null;
+
+function attachDragHandlers(el){
+  let pressTimer=null;
+  const startPress=(e)=>{
+    // 编辑模式下长按进入拖拽；非编辑模式也支持长按直接拖拽
+    pressTimer=setTimeout(()=>{
+      beginDrag(el, e);
+    }, 400);
+  };
+  const cancelPress=()=>{
+    if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
+  };
+  el.addEventListener('touchstart',(e)=>{
+    if(state.navEditing) return; // 编辑模式下不冲突，删除按钮优先
+    startPress(e);
+  },{passive:true});
+  el.addEventListener('touchend',cancelPress);
+  el.addEventListener('touchmove',cancelPress);
+  el.addEventListener('touchcancel',cancelPress);
+  el.addEventListener('mousedown',(e)=>{
+    if(state.navEditing) return;
+    startPress(e);
+  });
+  el.addEventListener('mouseup',cancelPress);
+  el.addEventListener('mouseleave',cancelPress);
+}
+
+function beginDrag(el, evt){
+  dragSrc=el;
+  el.classList.add('dragging');
+  if(navigator.vibrate) navigator.vibrate(20);
+  // 顶部提示
+  if(!dragHintEl){
+    dragHintEl=document.createElement('div');
+    dragHintEl.className='drag-hint';
+    dragHintEl.textContent='拖动调整顺序';
+    document.body.appendChild(dragHintEl);
+  }
+  // 禁用 scroll
+  document.body.style.overflow='hidden';
+  const onMove=(clientY)=>{
+    const wrap=document.getElementById('navItems');
+    const items=[...wrap.querySelectorAll('.nav-item')];
+    // 找到当前鼠标位置下方的元素
+    let over=null, where=null;
+    for(const it of items){
+      if(it===el) continue;
+      const r=it.getBoundingClientRect();
+      if(clientY>r.top && clientY<r.bottom){
+        over=it;
+        where=(clientY-r.top)>(r.height/2)?'bottom':'top';
+        break;
+      }
+    }
+    items.forEach(it=>it.classList.remove('drag-over-top','drag-over-bottom'));
+    if(over) over.classList.add(where==='top'?'drag-over-top':'drag-over-bottom');
+  };
+  const onEnd=(clientY)=>{
+    el.classList.remove('dragging');
+    if(dragHintEl){dragHintEl.remove();dragHintEl=null;}
+    document.body.style.overflow='';
+    const wrap=document.getElementById('navItems');
+    const items=[...wrap.querySelectorAll('.nav-item')];
+    let target=null, where=null;
+    for(const it of items){
+      if(it===el) continue;
+      const r=it.getBoundingClientRect();
+      if(clientY>r.top && clientY<r.bottom){
+        target=it; where=(clientY-r.top)>(r.height/2)?'bottom':'top';
+        break;
+      }
+    }
+    items.forEach(it=>it.classList.remove('drag-over-top','drag-over-bottom'));
+    if(target){
+      const navs=DB.get('navs',[]);
+      const srcKey=el.dataset.key;
+      const dstKey=target.dataset.key;
+      const srcIdx=navs.indexOf(srcKey);
+      const dstIdx=navs.indexOf(dstKey);
+      if(srcIdx>=0 && dstIdx>=0 && srcIdx!==dstIdx){
+        navs.splice(srcIdx,1);
+        let insertAt=navs.indexOf(dstKey);
+        if(where==='bottom') insertAt+=1;
+        navs.splice(insertAt,0,srcKey);
+        DB.set('navs',navs);
+        if(navigator.vibrate) navigator.vibrate(15);
+        renderSidebar();
+        toast('已调整顺序');
+      }
+    }
+    dragSrc=null;
+    document.removeEventListener('touchmove',onTM);
+    document.removeEventListener('touchend',onTE);
+    document.removeEventListener('mousemove',onMM);
+    document.removeEventListener('mouseup',onMU);
+  };
+  const onTM=(e)=>{const t=e.touches[0];onMove(t.clientY);};
+  const onTE=(e)=>{const t=e.changedTouches[0];onEnd(t.clientY);};
+  const onMM=(e)=>onMove(e.clientY);
+  const onMU=(e)=>onEnd(e.clientY);
+  document.addEventListener('touchmove',onTM,{passive:true});
+  document.addEventListener('touchend',onTE,{once:false});
+  document.addEventListener('mousemove',onMM);
+  document.addEventListener('mouseup',onMU);
 }
 
 /* ============================================================
@@ -807,10 +959,88 @@ function renderView(){
   else if(state.view==='life') renderLife(c);
   else if(state.view==='mood') renderMood(c);
   else if(state.view==='hot') renderHot(c);
+  else if(state.view==='read') renderRead(c);
+  else if(state.view==='pomo') renderPomo(c);
+  else if(state.view==='habit') renderHabit(c);
   else renderCustom(c,state.view);
 }
 
 function renderAll(){renderSidebar();renderView()}
+
+/* ---------- 首页概览（习惯 + 番茄钟） ---------- */
+function renderOverview(today){
+  // 习惯
+  const habits=DB.get('habits',[]);
+  const checkinMap=DB.get('habit_checkin',{});
+  const todayCheckin=checkinMap[today]||{};
+  const todayDoneCount=habits.filter(h=>todayCheckin[h.id]).length;
+  const todayTotal=habits.length;
+  // 最近 7 天完成率（所有习惯平均）
+  const last7=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const rec=checkinMap[ds]||{};
+    const doneCount=habits.filter(h=>rec[h.id]).length;
+    last7.push({d:ds,total:habits.length,done:doneCount});
+  }
+
+  // 番茄钟
+  const pomoSettings=DB.get('pomo_settings',{work:25});
+  const pomoRecords=DB.get('pomo_records',[]);
+  const todayPomos=pomoRecords.filter(r=>r.date===today && r.type==='work');
+  const todayPomoCount=todayPomos.length;
+  const todayMinutes=todayPomoCount*pomoSettings.work;
+  // 7 天趋势
+  const last7Pomo=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    last7Pomo.push(pomoRecords.filter(r=>r.date===ds && r.type==='work').length);
+  }
+
+  // 习惯周历渲染（最多 7 个圆点，超过显示 +N）
+  const dotHtml=last7.map((it,idx)=>{
+    const isToday=it.d===today;
+    const cls=[(it.total>0 && it.done===it.total)?'done':'', isToday?'today':''].filter(Boolean).join(' ');
+    return `<div class="habit-dot ${cls}" title="${it.d.slice(5)} · ${it.done}/${it.total}">${idx===6?'今':'·'}</div>`;
+  }).join('');
+
+  return `
+    <div class="overview-grid">
+      <div class="ov-card" onclick="go('habit')">
+        <div class="ov-h">
+          <span class="ov-t">今日打卡</span>
+          <div class="ov-ico" style="background:var(--c-habit)">${ICONS.habit}</div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <span class="ov-big">${todayDoneCount}</span>
+          <span style="font-size:13px;color:var(--ink-3)">/ ${todayTotal} 项</span>
+        </div>
+        <div class="ov-sub">7 天连续习惯</div>
+        <div class="habit-dots">${dotHtml}</div>
+      </div>
+      <div class="ov-card" onclick="go('pomo')">
+        <div class="ov-h">
+          <span class="ov-t">今日番茄</span>
+          <div class="ov-ico" style="background:var(--c-pomo)">${ICONS.pomo}</div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <span class="ov-big">${todayPomoCount}</span>
+          <span style="font-size:13px;color:var(--ink-3)">个 · ${todayMinutes} 分钟</span>
+        </div>
+        <div class="ov-sub">7 天趋势</div>
+        <div style="display:flex;gap:3px;align-items:flex-end;height:32px;margin-top:6px">
+          ${last7Pomo.map((n,i)=>{
+            const max=Math.max(...last7Pomo,1);
+            const h=Math.max(4, n/max*30);
+            const isLast=i===last7Pomo.length-1;
+            return `<div style="flex:1;height:${h}px;background:${isLast?'var(--c-pomo)':'var(--c-pomo-soft)'};border-radius:3px" title="${n}个"></div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+}
 
 /* ---------- 首页 ---------- */
 function renderHome(c){
@@ -818,7 +1048,6 @@ function renderHome(c){
   const done=tasks.filter(t=>t.done).length;
   const undone=tasks.length-done;
   const rate=tasks.length?Math.round(done/tasks.length*100):0;
-  const inboxCount=DB.get('inbox',[]).length;
 
   // 当日待办（按日期分组）
   const today=todayStr();
@@ -838,13 +1067,8 @@ function renderHome(c){
       </div>
     </div>
 
-    <div class="inbox-card" onclick="go('inbox')">
-      <div class="left">
-        <div class="inbox-icon">${ICONS.inbox}</div>
-        <div class="meta"><div class="t">收件箱</div><div class="s">未整理的快速记录</div></div>
-      </div>
-      <div class="inbox-badge">${inboxCount}</div>
-    </div>
+    <!-- 习惯打卡 & 番茄钟 概览 -->
+    ${renderOverview(today)}
 
     <div class="section-title" style="--accent:var(--c-home)">当日待办</div>
     <div class="card daily-todo" style="--accent:var(--c-home)">
@@ -922,15 +1146,54 @@ function miniRing(pct){
 function renderStudy(c){
   const tasks=DB.get('study_tasks',[]);
   const quotes=[
+    // ── 中国古典 ──
     {t:'不积跬步，无以至千里；不积小流，无以成江海。',a:'荀子《劝学》'},
     {t:'纸上得来终觉浅，绝知此事要躬行。',a:'陆游'},
-    {t:'业精于勤，荒于嬉；行成于思，毁于随。',a:'韩愈'},
-    {t:'学而不思则罔，思而不学则殆。',a:'孔子'},
     {t:'路漫漫其修远兮，吾将上下而求索。',a:'屈原'},
-    {t:'三更灯火五更鸡，正是男儿读书时。',a:'颜真卿'},
+    {t:'学而不思则罔，思而不学则殆。',a:'孔子'},
     {t:'博学之，审问之，慎思之，明辨之，笃行之。',a:'《中庸》'},
+    {t:'天行健，君子以自强不息。',a:'《周易》'},
+    {t:'穷则独善其身，达则兼济天下。',a:'孟子'},
+    {t:'人生天地之间，若白驹之过隙，忽然而已。',a:'庄子'},
+    {t:'莫听穿林打叶声，何妨吟啸且徐行。',a:'苏轼'},
+    {t:'此心安处是吾乡。',a:'苏轼'},
+    // ── 中国近现代 ──
+    {t:'心之所向，素履以往；生如逆旅，一苇以航。',a:'七堇年'},
+    {t:'愿你的眼里有清晨四点半的月亮，也有黄昏的落日。',a:'冯唐'},
+    {t:'所谓万丈深渊，下去也是前程万里。',a:'木心'},
+    // ── 西方哲学 ──
+    {t:'人是万物的尺度。',a:'普罗泰戈拉'},
+    {t:'认识你自己。',a:'苏格拉底'},
+    {t:'我思故我在。',a:'笛卡尔'},
+    {t:'存在即合理。',a:'黑格尔'},
+    {t:'上帝已死，要重新评估一切价值。',a:'尼采'},
+    {t:'一个人知道自己为什么而活，就能忍受任何一种生活。',a:'尼采'},
+    {t:'不能听命于己者，便受命于人。',a:'塞涅卡'},
+    {t:'我们一直寻找的，却是自己原本早已拥有的。',a:'柏拉图'},
+    {t:'凡是我所理解的，我都像它一样，是可能的、必是的。',a:'斯宾诺莎'},
+    // ── 西方文学 ──
+    {t:'生活在别处。',a:'兰波'},
+    {t:'明天又是新的一天。',a:'《飘》'},
+    {t:'所有的大人都曾是小孩，虽然只有少数人记得。',a:'圣埃克苏佩里《小王子》'},
+    {t:'重要的不是治愈，而是带着病痛活下去。',a:'加缪'},
+    {t:'要么成为硬币，要么不做硬币。',a:'辛波斯卡'},
+    {t:'我步入丛林，因为我希望生活得有意义。',a:'梭罗《瓦尔登湖》'},
+    {t:'一个人能使自己成为自己，比什么都重要。',a:'弗吉尼亚·伍尔夫'},
+    {t:'真正不羁的灵魂不会去计较什么，因为他们的内心深处有国王。',a:'杰克·凯鲁亚克《在路上》'},
+    // ── 日本与东方 ──
+    {t:'人是为了活着本身而活着，而不是为了活着之外的任何事物而活着。',a:'余华《活着》'},
+    {t:'心随境转是凡夫，境随心转是圣贤。',a:'禅语'},
+    {t:'行到水穷处，坐看云起时。',a:'王维'},
+    {t:'风物长宜放眼量。',a:'毛泽东'},
+    // ── 普世人生 ──
+    {t:'人生不是一场赛跑，而是一段旅程，要懂得欣赏沿途的风景。',a:'佚名'},
+    {t:'你必须非常努力，才能看起来毫不费力。',a:'佚名'},
+    {t:'种一棵树最好的时间是十年前，其次是现在。',a:'非洲谚语'},
+    {t:'没有比脚更长的路，没有比人更高的山。',a:'汪国真'},
   ];
-  const q=quotes[new Date().getDate()%quotes.length];
+  // 用日期+月循环，每天换一句
+  const dayIndex=new Date().getDate()+new Date().getMonth()*31;
+  const q=quotes[dayIndex%quotes.length];
 
   let html=`<div class="section-title" style="--accent:var(--c-study)">每日好句</div>
     <div class="quote-box">${q.t}<span class="author">— ${q.a}</span></div>`;
@@ -1003,7 +1266,7 @@ function renderLife(c){
     <div class="today-stats">
       <div class="today-stat"><span class="k">体重</span><span class="v">${w}</span><span class="u">kg</span></div>
       <div class="today-stat"><span class="k">步数</span><span class="v">${s}</span><span class="u">步</span></div>
-      <div class="today-stat"><span class="k">卡路里消耗</span><span class="v">${cal}</span><span class="u">kcal</span></div>
+      <div class="today-stat"><span class="k">净热量（千卡）</span><span class="v">${cal}</span><span class="u">kcal</span></div>
       <div class="today-stat"><span class="k">锻炼项目</span><span class="v" style="font-size:14px">${ex}</span><span class="u"></span></div>
     </div>
 
@@ -1012,7 +1275,7 @@ function renderLife(c){
       <div class="life-inputs">
         <div class="field"><label>体重 (kg)</label><input id="lfW" type="number" step="0.1" placeholder="如 65.5" value="${todayRec?todayRec.weight:''}"></div>
         <div class="field"><label>步数</label><input id="lfS" type="number" placeholder="如 8000" value="${todayRec?todayRec.steps:''}"></div>
-        <div class="field"><label>卡路里 (kcal)</label><input id="lfC" type="number" placeholder="如 320" value="${todayRec?todayRec.calories:''}"></div>
+        <div class="field"><label>净热量 (kcal)</label><input id="lfC" type="number" placeholder="如 320" value="${todayRec?todayRec.calories:''}"></div>
         <div class="field"><label>锻炼项目</label><input id="lfE" type="text" placeholder="如 慢跑30分钟" value="${todayRec?todayRec.exercise:''}"></div>
       </div>
       <button class="save-btn" onclick="saveLife()">保存今日数据</button>
@@ -1032,7 +1295,7 @@ function renderLife(c){
     <canvas id="barSteps" height="180"></canvas>
   </div>`;
   html+=`<div class="chart-wrap">
-    <div class="ct">卡路里消耗 · ${state.chartRange==='week'?'本周':state.chartRange==='month'?'本月':'本年'}</div>
+    <div class="ct">净热量（千卡）· ${state.chartRange==='week'?'本周':state.chartRange==='month'?'本月':'本年'}</div>
     <canvas id="barCal" height="180"></canvas>
   </div>`;
 
@@ -1044,7 +1307,7 @@ function renderLife(c){
     const i=records.indexOf(r);
     html+=`<div class="mood-history-item">
       <div class="info"><div class="d">${r.date}</div>
-      <div class="n">体重 ${r.weight}kg · ${r.steps}步 · ${r.calories}kcal · ${esc(r.exercise)}</div></div>
+      <div class="n">体重 ${r.weight}kg · ${r.steps}步 · 净热量 ${r.calories}kcal · ${esc(r.exercise)}</div></div>
       <button class="mini-btn" onclick="editLife(${i})" style="color:var(--c-life)">${ICONS.edit}</button>
       <button class="mini-btn" onclick="delLife(${i})" style="color:var(--c-mood)">${ICONS.trash}</button>
     </div>`;
@@ -1054,8 +1317,8 @@ function renderLife(c){
   c.innerHTML=html;
   setTimeout(()=>{
     const data=aggregateLife(records,state.chartRange);
-    drawBar('barSteps',data.labels,data.steps,'#8FA68B');
-    drawBar('barCal',data.labels,data.cal,'#B89B7A');
+    drawBar('barSteps',data.labels,data.steps,'#41644A');
+    drawBar('barCal',data.labels,data.cal,'#F8C662');
   },30);
 }
 
@@ -1404,6 +1667,484 @@ function openExternal(url){
 }
 function escAttr(s){return String(s==null?'':s).replace(/'/g,"\\'").replace(/"/g,'&quot;')}
 
+/* ---------- 阅读模块 ---------- */
+function renderRead(c){
+  const books=DB.get('books',[]);
+  const reading=books.filter(b=>b.progress<100);
+  const done=books.filter(b=>b.progress>=100);
+
+  let html=`<div class="section-title" style="--accent:var(--c-read)">在读书目（${reading.length}）</div>`;
+  if(!reading.length) html+=`<div class="card" style="--accent:var(--c-read)"><div class="empty">还没有在读书目，点击下方添加</div></div>`;
+  reading.forEach((b,i)=>{
+    const realIdx=books.indexOf(b);
+    const pct=Math.min(100,Math.max(0,b.progress||0));
+    const timeMark=b.startedAt?`<span style="color:var(--ink-3)">开始 · ${b.startedAt}</span>`:'';
+    const lastMark=b.lastReadAt?`<span style="color:var(--c-read)">最近 · ${b.lastReadAt}</span>`:'';
+    html+=`<div class="card" style="--accent:var(--c-read)">
+      <div class="card-h"><div class="t"><span class="dot" style="background:var(--c-read)"></span>${esc(b.title)}</div>
+        <button class="mini-btn" onclick="delBook(${realIdx})" style="color:var(--c-pomo)">${ICONS.trash}</button></div>
+      <div style="font-size:12px;color:var(--ink-2);margin-bottom:6px;line-height:1.6">
+        <span>${esc(b.author||'未知作者')}</span>
+        ${b.publisher?`<span style="color:var(--ink-3)"> · ${esc(b.publisher)}</span>`:''}
+        <span style="color:var(--ink-3)"> · 第${b.currentPage||0}页/${b.totalPages||'?'}页</span>
+      </div>
+      ${(timeMark||lastMark)?`<div style="font-size:11px;display:flex;gap:10px;margin-bottom:8px">${timeMark}${lastMark}</div>`:''}
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:var(--c-read);border-radius:4px;transition:width .3s"></div>
+        </div>
+        <span style="font-size:13px;font-weight:600;color:var(--c-read);min-width:36px;text-align:right">${pct}%</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <button class="mini-btn" onclick="adjustProgress(${realIdx},5)">+5%</button>
+        <button class="mini-btn" onclick="adjustProgress(${realIdx},-5)">-5%</button>
+        <button class="mini-btn" onclick="editBookInfo(${realIdx})">编辑</button>
+        <button class="mini-btn" onclick="editBookPage(${realIdx})">页码</button>
+        <button class="mini-btn" onclick="editBookNote(${realIdx})">${ICONS.review}笔记</button>
+      </div>
+      ${b.note?`<div style="font-size:13px;color:var(--ink-2);line-height:1.6;background:var(--c-read-soft);border-radius:8px;padding:10px;border-left:3px solid var(--c-read)">${esc(b.note)}</div>`:''}
+    </div>`;
+  });
+
+  html+=`<div class="section-title" style="--accent:var(--c-read)">已读（${done.length}）</div>`;
+  if(done.length){
+    done.forEach(b=>{
+      const realIdx=books.indexOf(b);
+      const doneMark=b.finishedAt?`<span style="color:var(--c-habit)">读完 · ${b.finishedAt}</span>`:'';
+      html+=`<div class="card" style="--accent:var(--c-read);opacity:.7">
+        <div class="card-h"><div class="t"><span class="dot" style="background:var(--c-habit)"></span>${esc(b.title)}</div>
+          <button class="mini-btn" onclick="delBook(${realIdx})" style="color:var(--c-pomo)">${ICONS.trash}</button></div>
+        <div style="font-size:12px;color:var(--ink-2);line-height:1.6">
+          <span>${esc(b.author||'')}</span>
+          ${b.publisher?`<span style="color:var(--ink-3)"> · ${esc(b.publisher)}</span>`:''}
+          <span style="color:var(--ink-3)"> · ${b.totalPages||'?'}页 · 已读完</span>
+          ${doneMark?`<span style="color:var(--ink-3)"> · ${doneMark}</span>`:''}
+        </div>
+      </div>`;
+    });
+  }
+
+  html+=`<button class="study-add-btn" style="--accent:var(--c-read);background:var(--c-read-soft);border-color:var(--c-read);color:var(--c-read)" onclick="addBookQuick()">
+    <span class="plus">${ICONS.plus}</span><span>添加书目</span></button>
+    <div class="add-row" style="margin-top:8px"><span class="plus" style="color:var(--c-read)">+</span><input id="bookAdd" placeholder="或输入书名…" onkeydown="if(event.key==='Enter'){addBook(this.value);this.value=''}"></div>`;
+
+  c.innerHTML=html;
+}
+function addBook(title){
+  if(!title.trim())return;
+  const books=DB.get('books',[]);
+  books.push({id:Date.now(),title:title.trim(),author:'',publisher:'',progress:0,currentPage:0,totalPages:0,note:'',addedAt:todayStr(),startedAt:todayStr(),lastReadAt:'',finishedAt:''});
+  DB.set('books',books);renderView();
+}
+function addBookQuick(){
+  const books=DB.get('books',[]);
+  books.unshift({id:Date.now(),title:'新书目',author:'',publisher:'',progress:0,currentPage:0,totalPages:0,note:'',addedAt:todayStr(),startedAt:todayStr(),lastReadAt:'',finishedAt:''});
+  DB.set('books',books);renderView();
+  setTimeout(()=>{
+    const cards=document.querySelectorAll('.card');
+    const firstCard=cards[0];
+    if(firstCard){
+      const t=firstCard.querySelector('.t');
+      if(t){t.contentEditable=true;t.focus();
+        const save=()=>{t.contentEditable=false;const b2=DB.get('books',[]);const idx=b2.findIndex(x=>x.id===books[0].id);if(idx>=0){b2[idx].title=t.textContent.trim()||'新书目';DB.set('books',b2);renderView()}};
+        t.addEventListener('blur',save,{once:true});
+      }
+    }
+  },50);
+}
+function delBook(i){if(!confirm('删除这本书？'))return;const b=DB.get('books',[]);b.splice(i,1);DB.set('books',b);renderView()}
+function adjustProgress(i,delta){
+  const b=DB.get('books',[]);
+  b[i].progress=Math.min(100,Math.max(0,(b[i].progress||0)+delta));
+  if(b[i].totalPages) b[i].currentPage=Math.round(b[i].totalPages*b[i].progress/100);
+  // 时间标记：任何进度变化都更新最近阅读时间；满 100% 标记读完
+  b[i].lastReadAt=todayStr();
+  if(!b[i].startedAt) b[i].startedAt=todayStr();
+  if(b[i].progress>=100 && !b[i].finishedAt) b[i].finishedAt=todayStr();
+  DB.set('books',b);renderView();
+}
+function editBookInfo(i){
+  const b=DB.get('books',[]);
+  openSheet(`<h3>编辑书目信息</h3>
+    <div class="field"><label>书名</label><input id="biTitle" value="${esc(b[i].title||'')}"></div>
+    <div class="field"><label>作者</label><input id="biAuthor" value="${esc(b[i].author||'')}" placeholder="如：余华"></div>
+    <div class="field"><label>出版社</label><input id="biPublisher" value="${esc(b[i].publisher||'')}" placeholder="如：作家出版社"></div>
+    <div class="actions"><button class="btn cancel" onclick="closeMask()">取消</button>
+    <button class="btn primary" onclick="saveBookInfo(${i})">保存</button></div>`);
+}
+function saveBookInfo(i){
+  const b=DB.get('books',[]);
+  b[i].title=document.getElementById('biTitle').value.trim()||'未命名';
+  b[i].author=document.getElementById('biAuthor').value.trim();
+  b[i].publisher=document.getElementById('biPublisher').value.trim();
+  DB.set('books',b);closeMask();renderView();toast('书目信息已更新');
+}
+function editBookPage(i){
+  const b=DB.get('books',[]);
+  openSheet(`<h3>编辑页码</h3>
+    <div class="field"><label>当前页</label><input id="bpCur" type="number" value="${b[i].currentPage||0}"></div>
+    <div class="field"><label>总页数</label><input id="bpTot" type="number" value="${b[i].totalPages||0}"></div>
+    <div class="actions"><button class="btn cancel" onclick="closeMask()">取消</button>
+    <button class="btn primary" onclick="saveBookPage(${i})">保存</button></div>`);
+}
+function saveBookPage(i){
+  const b=DB.get('books',[]);
+  b[i].currentPage=parseInt(document.getElementById('bpCur').value)||0;
+  b[i].totalPages=parseInt(document.getElementById('bpTot').value)||0;
+  b[i].progress=b[i].totalPages?Math.min(100,Math.round(b[i].currentPage/b[i].totalPages*100)):0;
+  // 时间标记
+  b[i].lastReadAt=todayStr();
+  if(!b[i].startedAt) b[i].startedAt=todayStr();
+  if(b[i].progress>=100 && !b[i].finishedAt) b[i].finishedAt=todayStr();
+  DB.set('books',b);closeMask();renderView();
+}
+function editBookNote(i){
+  const b=DB.get('books',[]);
+  openSheet(`<h3>阅读笔记 · ${esc(b[i].title||'')}</h3>
+    <textarea id="bookNote" style="min-height:120px" placeholder="记录感悟、摘要、金句…">${esc(b[i].note||'')}</textarea>
+    <div class="actions"><button class="btn cancel" onclick="closeMask()">取消</button>
+    <button class="btn primary" onclick="saveBookNote(${i})">保存</button></div>`);
+}
+function saveBookNote(i){
+  const b=DB.get('books',[]);
+  b[i].note=document.getElementById('bookNote').value.trim();
+  b[i].lastReadAt=todayStr();
+  DB.set('books',b);closeMask();renderView();toast('已保存笔记');
+}
+
+/* ---------- 番茄钟模块 ---------- */
+function renderPomo(c){
+  const settings=DB.get('pomo_settings',{work:25,break:5,longBreak:15,cyclesBeforeLongBreak:4});
+  const records=DB.get('pomo_records',[]);
+  const today=todayStr();
+  const todayCount=records.filter(r=>r.date===today&&r.type==='work').length;
+  const todayMinutes=todayCount*settings.work;
+
+  let html=`
+    <div class="section-title" style="--accent:var(--c-pomo)">今日番茄</div>
+    <div class="today-stats">
+      <div class="today-stat" style="border-left-color:var(--c-pomo)"><span class="k">完成番茄数</span><span class="v">${todayCount}</span><span class="u">个</span></div>
+      <div class="today-stat" style="border-left-color:var(--c-pomo)"><span class="k">专注时长</span><span class="v">${todayMinutes}</span><span class="u">分钟</span></div>
+    </div>
+
+    <div class="card" style="--accent:var(--c-pomo);text-align:center;padding:24px 16px">
+      <div style="font-size:13px;color:var(--ink-2);margin-bottom:4px">${state.pomoMode==='work'?'专注中':state.pomoMode==='break'?'短休息':'长休息'}</div>
+      <canvas id="pomoRing" width="200" height="200" style="margin:0 auto 16px"></canvas>
+      <div id="pomoTime" style="font-size:42px;font-weight:700;color:var(--c-pomo);letter-spacing:-1px;margin-top:-130px;margin-bottom:90px;font-variant-numeric:tabular-nums">${fmtPomoTime(state.pomoRemain||(state.pomoRunning?0:settings.work*60))}</div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="save-btn" style="width:auto;padding:13px 28px;background:var(--c-pomo)" onclick="togglePomo()" id="pomoToggleBtn">${state.pomoRunning?'暂停':'开始专注'}</button>
+        <button class="mini-btn" style="padding:13px 16px;font-size:14px" onclick="resetPomo()">重置</button>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--ink-3)">第 ${state.pomoCycle+1} 个周期</div>
+    </div>
+
+    <div class="card" style="--accent:var(--c-pomo)">
+      <div class="card-h"><div class="t"><span class="dot" style="background:var(--c-pomo)"></span>时长设置（分钟）</div></div>
+      <div class="life-inputs">
+        <div class="field"><label>专注时长</label><input id="pmW" type="number" value="${settings.work}" min="1" max="90"></div>
+        <div class="field"><label>短休息</label><input id="pmB" type="number" value="${settings.break}" min="1" max="30"></div>
+        <div class="field"><label>长休息</label><input id="pmLB" type="number" value="${settings.longBreak}" min="1" max="60"></div>
+        <div class="field"><label>长休息间隔</label><input id="pmCyc" type="number" value="${settings.cyclesBeforeLongBreak}" min="2" max="10"></div>
+      </div>
+      <button class="save-btn" style="background:var(--c-pomo)" onclick="savePomoSettings()">保存设置</button>
+    </div>`;
+
+  html+=`<div class="section-title" style="--accent:var(--c-pomo)">番茄统计</div>
+    <div class="chart-wrap">
+      <div class="ct">完成番茄数 · ${state.pomoChartRange==='week'?'本周':state.pomoChartRange==='month'?'本月':'本年'}</div>
+      <div class="chart-tabs">
+        <button class="chart-tab${state.pomoChartRange==='week'?' active':''}" onclick="setPomoRange('week')">周</button>
+        <button class="chart-tab${state.pomoChartRange==='month'?' active':''}" onclick="setPomoRange('month')">月</button>
+        <button class="chart-tab${state.pomoChartRange==='year'?' active':''}" onclick="setPomoRange('year')">年</button>
+      </div>
+      <canvas id="pomoBar" height="180"></canvas>
+    </div>`;
+
+  // 今日记录
+  const todayRecs=records.filter(r=>r.date===today);
+  html+=`<div class="section-title" style="--accent:var(--c-pomo)">今日记录（${todayRecs.length}）</div><div class="card" style="--accent:var(--c-pomo)">`;
+  if(!todayRecs.length) html+=`<div class="empty">今日还未开始专注</div>`;
+  todayRecs.slice().reverse().forEach(r=>{
+    html+=`<div class="mood-history-item">
+      <span class="em">${r.type==='work'?'🍅':'☕'}</span>
+      <div class="info"><div class="d">${r.type==='work'?'专注':'休息'} · ${r.minutes}分钟</div>
+      <div class="n">${r.time}</div></div>
+    </div>`;
+  });
+  html+=`</div>`;
+
+  c.innerHTML=html;
+  drawPomoRing();
+  setTimeout(()=>{
+    const data=aggregatePomo(records,state.pomoChartRange);
+    drawBar('pomoBar',data.labels,data.counts,'#F8C662');
+  },30);
+  // 若正在运行，启动定时刷新
+  if(state.pomoRunning) startPomoTick();
+}
+function setPomoRange(r){state.pomoChartRange=r;renderView()}
+function fmtPomoTime(sec){
+  const m=Math.floor(sec/60),s=sec%60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function drawPomoRing(){
+  const cv=document.getElementById('pomoRing');
+  if(!cv)return;
+  const settings=DB.get('pomo_settings',{work:25,break:5,longBreak:15});
+  const total=(state.pomoMode==='work'?settings.work:state.pomoMode==='break'?settings.break:settings.longBreak)*60;
+  const remain=state.pomoRemain||(state.pomoRunning?0:total);
+  const pct=total>0?(total-remain)/total:0;
+  const ctx=cv.getContext('2d');
+  const W=200,H=200,cx=100,cy=100,r=85;
+  ctx.clearRect(0,0,W,H);
+  // 背景环
+  ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);
+  ctx.strokeStyle='#DCCDA0';ctx.lineWidth=10;ctx.stroke();
+  // 进度环
+  if(pct>0){
+    ctx.beginPath();ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+2*Math.PI*pct);
+    ctx.strokeStyle=state.pomoMode==='work'?'#F8C662':state.pomoMode==='break'?'#41644A':'#2C263F';
+    ctx.lineWidth=10;ctx.lineCap='round';ctx.stroke();
+  }
+}
+function togglePomo(){
+  if(state.pomoRunning){
+    // 暂停
+    state.pomoRunning=false;
+    clearInterval(state.pomoTimer);
+    state.pomoTimer=null;
+    renderView();
+  }else{
+    // 开始
+    if(state.pomoRemain<=0){
+      const settings=DB.get('pomo_settings',{work:25,break:5,longBreak:15,cyclesBeforeLongBreak:4});
+      state.pomoRemain=(state.pomoMode==='work'?settings.work:state.pomoMode==='break'?settings.break:settings.longBreak)*60;
+    }
+    state.pomoRunning=true;
+    startPomoTick();
+    renderView();
+  }
+}
+function startPomoTick(){
+  if(state.pomoTimer)clearInterval(state.pomoTimer);
+  state.pomoTimer=setInterval(()=>{
+    state.pomoRemain--;
+    // 更新时间显示
+    const el=document.getElementById('pomoTime');
+    if(el) el.textContent=fmtPomoTime(Math.max(0,state.pomoRemain));
+    drawPomoRing();
+    if(state.pomoRemain<=0){
+      clearInterval(state.pomoTimer);
+      state.pomoTimer=null;
+      state.pomoRunning=false;
+      onPomoComplete();
+    }
+  },1000);
+}
+function onPomoComplete(){
+  const settings=DB.get('pomo_settings',{work:25,break:5,longBreak:15,cyclesBeforeLongBreak:4});
+  const records=DB.get('pomo_records',[]);
+  const now=new Date();
+  const minutes=state.pomoMode==='work'?settings.work:state.pomoMode==='break'?settings.break:settings.longBreak;
+  records.push({date:todayStr(),time:`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,type:state.pomoMode,minutes});
+  DB.set('pomo_records',records);
+  if(state.pomoMode==='work'){
+    state.pomoCycle++;
+    state.pomoMode=(state.pomoCycle%settings.cyclesBeforeLongBreak===0)?'longBreak':'break';
+    toast('🍅 专注完成！开始休息');
+  }else{
+    state.pomoMode='work';
+    toast('休息结束，继续专注！');
+  }
+  state.pomoRemain=0;
+  renderView();
+}
+function resetPomo(){
+  if(state.pomoTimer){clearInterval(state.pomoTimer);state.pomoTimer=null}
+  state.pomoRunning=false;
+  state.pomoRemain=0;
+  state.pomoMode='work';
+  renderView();
+}
+function savePomoSettings(){
+  const s={
+    work:Math.max(1,parseInt(document.getElementById('pmW').value)||25),
+    break:Math.max(1,parseInt(document.getElementById('pmB').value)||5),
+    longBreak:Math.max(1,parseInt(document.getElementById('pmLB').value)||15),
+    cyclesBeforeLongBreak:Math.max(2,parseInt(document.getElementById('pmCyc').value)||4)
+  };
+  DB.set('pomo_settings',s);
+  if(!state.pomoRunning)state.pomoRemain=0;
+  toast('设置已保存');renderView();
+}
+function aggregatePomo(records,range){
+  const now=new Date();
+  let labels=[],counts=[];
+  if(range==='week'){
+    for(let i=6;i>=0;i--){
+      const d=new Date(now);d.setDate(now.getDate()-i);
+      const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      labels.push(`${d.getMonth()+1}/${d.getDate()}`);
+      counts.push(records.filter(r=>r.date===ds&&r.type==='work').length);
+    }
+  }else if(range==='month'){
+    const days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+    for(let i=1;i<=days;i++){
+      const ds=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+      labels.push(i);
+      counts.push(records.filter(r=>r.date===ds&&r.type==='work').length);
+    }
+  }else{
+    for(let i=0;i<12;i++){
+      labels.push(`${i+1}月`);
+      counts.push(records.filter(r=>{const d=new Date(r.date);return d.getFullYear()===now.getFullYear()&&d.getMonth()===i&&r.type==='work'}).length);
+    }
+  }
+  return {labels,counts};
+}
+
+/* ---------- 习惯打卡模块 ---------- */
+function renderHabit(c){
+  const habits=DB.get('habits',[]);
+  const checkin=DB.get('habit_checkin',{});
+  const today=todayStr();
+
+  let html=`<div class="section-title" style="--accent:var(--c-habit)">今日打卡</div>`;
+  if(!habits.length){
+    html+=`<div class="card" style="--accent:var(--c-habit)"><div class="empty">还没有习惯，点击下方添加</div></div>`;
+  }
+  habits.forEach((h,i)=>{
+    const checked=checkin[h.key]&&checkin[h.key][today];
+    const streak=calcStreak(h.key,checkin);
+    const weekData=getWeekCheckin(h.key,checkin);
+    html+=`<div class="card" style="--accent:var(--c-habit)">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div onclick="toggleHabit(${i})" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s;${checked?'background:var(--c-habit);color:#fff':'background:var(--c-habit-soft);color:var(--c-habit);border:2px solid var(--c-habit)'}">
+          ${checked?'✓':esc(h.icon||'○')}
+        </div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:600">${esc(h.name)}</div>
+          <div style="font-size:12px;color:var(--ink-3)">连续 ${streak} 天 · 目标 ${h.target||'每日'}</div>
+        </div>
+        <button class="mini-btn" onclick="delHabit(${i})" style="color:var(--c-pomo)">${ICONS.trash}</button>
+      </div>
+      <div style="display:flex;gap:4px;justify-content:space-between">
+        ${weekData.map((d,di)=>{
+          const isToday=di===6;
+          return `<div style="flex:1;text-align:center">
+            <div style="font-size:10px;color:var(--ink-3);margin-bottom:3px">${['日','一','二','三','四','五','六'][d.dow]}</div>
+            <div style="width:100%;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;${d.checked?'background:var(--c-habit);color:#fff':'background:var(--surface-2);color:var(--ink-3)'};${isToday?'box-shadow:0 0 0 2px var(--c-habit)':''}">${d.checked?'✓':'·'}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  });
+
+  html+=`<button class="study-add-btn" style="--accent:var(--c-habit);background:var(--c-habit-soft);border-color:var(--c-habit);color:var(--c-habit)" onclick="addHabitQuick()">
+    <span class="plus">${ICONS.plus}</span><span>添加习惯</span></button>
+    <div class="add-row" style="margin-top:8px"><span class="plus" style="color:var(--c-habit)">+</span><input id="habitAdd" placeholder="或输入习惯名称…" onkeydown="if(event.key==='Enter'){addHabit(this.value);this.value=''}"></div>`;
+
+  // 月度热力图
+  if(habits.length){
+    html+=`<div class="section-title" style="--accent:var(--c-habit)">本月热力图</div><div class="card" style="--accent:var(--c-habit)">`;
+    habits.forEach((h,i)=>{
+      const monthData=getMonthCheckin(h.key,checkin);
+      html+=`<div style="margin-bottom:12px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:6px">${esc(h.name)}</div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">
+          ${monthData.map(d=>{
+            const intensity=d.checked?1:0;
+            return `<div style="aspect-ratio:1;border-radius:3px;${intensity?'background:var(--c-habit)':'background:var(--surface-2)'}"></div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+
+  c.innerHTML=html;
+}
+function addHabit(name){
+  if(!name.trim())return;
+  const habits=DB.get('habits',[]);
+  habits.push({key:'h'+Date.now(),name:name.trim(),icon:'○',target:'每日',createdAt:todayStr()});
+  DB.set('habits',habits);renderView();
+}
+function addHabitQuick(){
+  openSheet(`<div class="grip"></div><h3>添加习惯</h3>
+    <div class="field"><label>习惯名称</label><input id="hName" placeholder="如：晨跑 / 阅读 / 冥想" autofocus></div>
+    <div class="field"><label>图标（一个字符）</label><input id="hIcon" placeholder="如：🏃 📖 🧘" maxlength="2" value="○"></div>
+    <div class="actions"><button class="btn cancel" onclick="closeMask()">取消</button>
+    <button class="btn primary" onclick="saveHabitQuick()">添加</button></div>`);
+  setTimeout(()=>document.getElementById('hName').focus(),100);
+}
+function saveHabitQuick(){
+  const name=document.getElementById('hName').value.trim();
+  if(!name){closeMask();return}
+  const icon=document.getElementById('hIcon').value.trim()||'○';
+  const habits=DB.get('habits',[]);
+  habits.push({key:'h'+Date.now(),name,icon,target:'每日',createdAt:todayStr()});
+  DB.set('habits',habits);closeMask();renderView();
+}
+function delHabit(i){if(!confirm('删除这个习惯？历史打卡记录将保留'))return;const h=DB.get('habits',[]);h.splice(i,1);DB.set('habits',h);renderView()}
+function toggleHabit(i){
+  const habits=DB.get('habits',[]);
+  const h=habits[i];
+  const checkin=DB.get('habit_checkin',{});
+  const today=todayStr();
+  if(!checkin[h.key])checkin[h.key]={};
+  if(checkin[h.key][today]){
+    delete checkin[h.key][today];
+  }else{
+    checkin[h.key][today]=true;
+  }
+  DB.set('habit_checkin',checkin);
+  renderView();
+}
+function calcStreak(key,checkin){
+  const map=checkin[key]||{};
+  let streak=0;
+  const d=new Date();
+  // 如果今天还没打卡，从昨天开始算
+  if(!map[todayStr()]) d.setDate(d.getDate()-1);
+  while(true){
+    const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if(map[ds])streak++;
+    else break;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+function getWeekCheckin(key,checkin){
+  const map=checkin[key]||{};
+  const now=new Date();
+  const result=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(now);d.setDate(now.getDate()-i);
+    const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    result.push({dow:d.getDay(),checked:!!map[ds],date:ds});
+  }
+  return result;
+}
+function getMonthCheckin(key,checkin){
+  const map=checkin[key]||{};
+  const now=new Date();
+  const year=now.getFullYear(),month=now.getMonth();
+  const firstDay=new Date(year,month,1);
+  const startDow=firstDay.getDay();
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  const cells=[];
+  // 填充月初空白
+  for(let i=0;i<startDow;i++)cells.push({checked:false,empty:true});
+  for(let i=1;i<=daysInMonth;i++){
+    const ds=`${year}-${String(month+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+    cells.push({checked:!!map[ds]});
+  }
+  // 补齐到整周
+  while(cells.length%7!==0)cells.push({checked:false,empty:true});
+  return cells;
+}
+
 /* ---------- 自定义分区 ---------- */
 function renderCustom(c,key){
   const custom=DB.get('custom_navs',[]).find(x=>x.key===key);
@@ -1412,26 +2153,6 @@ function renderCustom(c,key){
     <textarea id="customNote" style="width:100%;min-height:160px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;font-size:14px;resize:vertical" placeholder="记录…">${esc(DB.get('custom_'+key,''))}</textarea>
     <button class="save-btn" onclick="saveCustom('${key}')">保存</button>
   </div>`;
-}
-
-/* ---------- 收件箱 ---------- */
-function renderInbox(c){
-  const inbox=DB.get('inbox',[]);
-  let html=`<div class="section-title" style="--accent:var(--c-home)">收件箱（${inbox.length} 条未整理）</div>`;
-  if(!inbox.length) html+=`<div class="card"><div class="empty">收件箱已清空<br>点击右下角 + 快速记录</div></div>`;
-  inbox.forEach((item,i)=>{
-    html+=`<div class="inbox-item">
-      <div class="txt">${esc(item.text)}</div>
-      <div class="meta"><span>${item.time}</span></div>
-      <div class="acts">
-        <button onclick="inboxToTask(${i})">${ICONS.send}转为待办</button>
-        <button onclick="inboxToDaily(${i})">${ICONS.list}当日待办</button>
-        <button onclick="inboxArchive(${i})">${ICONS.archive}归档</button>
-        <button class="primary" onclick="inboxDel(${i})">${ICONS.trash}删除</button>
-      </div>
-    </div>`;
-  });
-  c.innerHTML=html;
 }
 
 /* ============================================================
@@ -1452,13 +2173,13 @@ function drawBar(id,labels,values,color){
   const n=labels.length;
   const gap=cw/n;
   const bw=Math.max(4, gap*0.55);
-  ctx.strokeStyle='var(--line-2)';ctx.lineWidth=1;
-  ctx.fillStyle='#A8A299';ctx.font='10px -apple-system';
+  ctx.strokeStyle='#DCCDA0';ctx.lineWidth=1;
+  ctx.fillStyle='#8A809A';ctx.font='10px -apple-system';
   ctx.textAlign='right';ctx.textBaseline='middle';
   const ySteps=4;
   for(let i=0;i<=ySteps;i++){
     const y=pad.t+ch*(1-i/ySteps);
-    ctx.beginPath();ctx.strokeStyle='#E4DFD7';ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+    ctx.beginPath();ctx.strokeStyle='#DCCDA0';ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
     ctx.fillText(Math.round(max*i/ySteps),pad.l-6,y);
   }
   labels.forEach((lb,i)=>{
@@ -1469,7 +2190,7 @@ function drawBar(id,labels,values,color){
     ctx.fillStyle=color;
     roundRect(ctx,x,y,bw,Math.max(2,h),Math.min(3,bw/2));
     ctx.fill();
-    ctx.fillStyle='#A8A299';ctx.font='9px -apple-system';
+    ctx.fillStyle='#8A809A';ctx.font='9px -apple-system';
     ctx.textAlign='center';ctx.textBaseline='top';
     const lbStr=String(lb);
     ctx.fillText(lbStr.length>5?lbStr.slice(-5):lbStr, x+bw/2, pad.t+ch+6);
@@ -1514,8 +2235,8 @@ function drawMoodLine(){
   }
   const pad={l:28,r:12,t:14,b:24};
   const cw=W-pad.l-pad.r, ch=H-pad.t-pad.b;
-  ctx.strokeStyle='#E4DFD7';ctx.lineWidth=1;
-  ctx.fillStyle='#A8A299';ctx.font='10px -apple-system';
+  ctx.strokeStyle='#DCCDA0';ctx.lineWidth=1;
+  ctx.fillStyle='#8A809A';ctx.font='10px -apple-system';
   ctx.textAlign='right';ctx.textBaseline='middle';
   for(let i=0;i<=5;i++){
     const y=pad.t+ch*(1-i/5);
@@ -1532,27 +2253,27 @@ function drawMoodLine(){
   });
   if(pts.length>=2){
     const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+ch);
-    grad.addColorStop(0,'rgba(193,154,154,0.3)');
-    grad.addColorStop(1,'rgba(193,154,154,0)');
+    grad.addColorStop(0,'rgba(168,88,120,0.3)');
+    grad.addColorStop(1,'rgba(168,88,120,0)');
     ctx.beginPath();
     ctx.moveTo(pts[0].x,pad.t+ch);
     pts.forEach(p=>ctx.lineTo(p.x,p.y));
     ctx.lineTo(pts[pts.length-1].x,pad.t+ch);
     ctx.closePath();ctx.fillStyle=grad;ctx.fill();
-    ctx.beginPath();ctx.strokeStyle='#C19A9A';ctx.lineWidth=2;ctx.lineJoin='round';
+    ctx.beginPath();ctx.strokeStyle='#A85878';ctx.lineWidth=2;ctx.lineJoin='round';
     pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
     ctx.stroke();
     pts.forEach(p=>{
-      ctx.beginPath();ctx.fillStyle='#C19A9A';
+      ctx.beginPath();ctx.fillStyle='#A85878';
       ctx.arc(p.x,p.y,3.5,0,2*Math.PI);ctx.fill();
-      ctx.beginPath();ctx.fillStyle='#F7F4EF';
+      ctx.beginPath();ctx.fillStyle='#FCF6E4';
       ctx.arc(p.x,p.y,1.5,0,2*Math.PI);ctx.fill();
     });
   }else if(pts.length===1){
-    ctx.beginPath();ctx.fillStyle='#C19A9A';
+    ctx.beginPath();ctx.fillStyle='#A85878';
     ctx.arc(pts[0].x,pts[0].y,4,0,2*Math.PI);ctx.fill();
   }
-  ctx.fillStyle='#A8A299';ctx.font='9px -apple-system';
+  ctx.fillStyle='#8A809A';ctx.font='9px -apple-system';
   ctx.textAlign='center';ctx.textBaseline='top';
   const step=Math.ceil(labels.length/8);
   labels.forEach((lb,i)=>{ if(lb!==''&&i%step===0) ctx.fillText(lb, pad.l+cw*(i/(labels.length-1)), pad.t+ch+6); });
@@ -1573,16 +2294,6 @@ function roundRect(ctx,x,y,w,h,r){
    交互
    ============================================================ */
 function go(view){
-  if(view==='inbox'){
-    state.view='inbox';
-    applyAccent();
-    document.getElementById('viewTitle').textContent='收件箱';
-    document.getElementById('todayDate').textContent=fmtFull();
-    document.getElementById('titleDot').style.background='var(--c-home)';
-    renderSidebar();
-    renderInbox(document.getElementById('content'));
-    return;
-  }
   state.view=view;
   renderAll();
 }
@@ -1717,7 +2428,7 @@ function editLife(i){
     <div class="field"><label>日期</label><input id="eDate" type="date" value="${rec.date}"></div>
     <div class="field"><label>体重 (kg)</label><input id="eW" type="number" step="0.1" value="${rec.weight}"></div>
     <div class="field"><label>步数</label><input id="eS" type="number" value="${rec.steps}"></div>
-    <div class="field"><label>卡路里 (kcal)</label><input id="eC" type="number" value="${rec.calories}"></div>
+    <div class="field"><label>净热量 (kcal)</label><input id="eC" type="number" value="${rec.calories}"></div>
     <div class="field"><label>锻炼项目</label><input id="eE" type="text" value="${esc(rec.exercise)}"></div>
     <div class="actions"><button class="btn cancel" onclick="closeMask()">取消</button>
     <button class="btn primary" onclick="saveEditLife(${i})">保存</button></div>`);
@@ -1794,40 +2505,27 @@ function saveEditMood(i){
 // 自定义
 function saveCustom(key){DB.set('custom_'+key,document.getElementById('customNote').value);toast('已保存')}
 
-// 收件箱
-function inboxToTask(i){const inbox=DB.get('inbox',[]);addTask(inbox[i].text);inbox.splice(i,1);DB.set('inbox',inbox);toast('已转为工作待办');renderView()}
-function inboxToDaily(i){
-  const inbox=DB.get('inbox',[]);
-  const map=DB.get('daily_todos',{});const today=todayStr();
-  if(!map[today])map[today]=[];
-  map[today].push({text:inbox[i].text,done:false});
-  DB.set('daily_todos',map);
-  inbox.splice(i,1);DB.set('inbox',inbox);
-  toast('已转为当日待办');renderView();
-}
-function inboxArchive(i){inboxDel(i)}
-function inboxDel(i){const inbox=DB.get('inbox',[]);inbox.splice(i,1);DB.set('inbox',inbox);renderView()}
-
-// 快速记录
+// 快速记录（直接加入当日待办）
 function openQuick(){
   openSheet(`<div class="grip"></div>
     <h3>快速记录</h3>
-    <div class="sub-h">捕捉一个想法、一件待办、一段灵感，先存入收件箱稍后整理。</div>
-    <textarea id="quickText" placeholder="记录…" autofocus></textarea>
+    <div class="sub-h">记录一件临时的小事，自动加入今日待办。</div>
+    <textarea id="quickText" placeholder="比如：取快递、回消息、买咖啡…" autofocus></textarea>
     <div class="actions">
       <button class="btn cancel" onclick="closeMask()">取消</button>
-      <button class="btn primary" onclick="saveQuick()">存入收件箱</button>
+      <button class="btn primary" onclick="saveQuick()">加入今日待办</button>
     </div>`);
   setTimeout(()=>document.getElementById('quickText').focus(),100);
 }
 function saveQuick(){
   const t=document.getElementById('quickText').value.trim();
   if(!t){closeMask();return}
-  const inbox=DB.get('inbox',[]);
-  const now=new Date();
-  inbox.unshift({text:t,time:`${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`});
-  DB.set('inbox',inbox);
-  closeMask();toast('已存入收件箱');renderView();
+  const map=DB.get('daily_todos',{});
+  const today=todayStr();
+  if(!map[today])map[today]=[];
+  map[today].push({text:t,done:false});
+  DB.set('daily_todos',map);
+  closeMask();toast('已加入今日待办');renderView();
 }
 function closeMask(){document.getElementById('mask').classList.remove('show')}
 
@@ -1864,19 +2562,22 @@ function addNav(){
 // 数据管理（同步/导出/导入/清空）
 document.getElementById('syncBtn').onclick=openDataPanel;
 function openDataPanel(){
-  const keys=['navs','custom_navs','tasks','daily_todos','inbox','study_tasks','life_records','mood_records'];
+  const keys=['navs','custom_navs','tasks','daily_todos','study_tasks','life_records','mood_records','books','pomo_records','pomo_settings','habits','habit_checkin'];
   let size=0;
   keys.forEach(k=>{const v=localStorage.getItem('pos_'+k);if(v)size+=v.length});
   size=(size/1024).toFixed(1);
   const lifeCount=DB.get('life_records',[]).length;
   const moodCount=DB.get('mood_records',[]).length;
   const taskCount=DB.get('tasks',[]).length;
+  const bookCount=DB.get('books',[]).length;
+  const pomoCount=DB.get('pomo_records',[]).length;
+  const habitCount=DB.get('habits',[]).length;
   openSheet(`<div class="grip"></div>
     <h3>数据与同步</h3>
     <div class="sub-h">本应用数据保存在当前设备的浏览器本地（localStorage），不会自动上传云端。<br>
     <b>不同设备之间不会自动同步</b>。如需在多设备间同步，请使用「导出」生成备份文件，在新设备上「导入」。</div>
     <div class="data-row">
-      <div class="info"><div class="t">本地存储</div><div class="s">工作待办 ${taskCount} · 生活记录 ${lifeCount} · 情绪记录 ${moodCount} · 约 ${size} KB</div></div>
+      <div class="info"><div class="t">本地存储</div><div class="s">工作待办 ${taskCount} · 生活记录 ${lifeCount} · 情绪记录 ${moodCount} · 书目 ${bookCount} · 番茄 ${pomoCount} · 习惯 ${habitCount} · 约 ${size} KB</div></div>
     </div>
     <div class="data-row">
       <div class="info"><div class="t">导出备份</div><div class="s">下载 JSON 文件，可迁移到其他设备</div></div>
@@ -1895,8 +2596,8 @@ function openDataPanel(){
 }
 
 function exportData(){
-  const keys=['navs','custom_navs','tasks','daily_todos','inbox','study_tasks','life_records','mood_records'];
-  const data={_app:'PersonalOS',_version:2,_exportAt:new Date().toISOString()};
+  const keys=['navs','custom_navs','tasks','daily_todos','study_tasks','life_records','mood_records','books','pomo_records','pomo_settings','habits','habit_checkin'];
+  const data={_app:'PersonalOS',_version:4,_exportAt:new Date().toISOString()};
   keys.forEach(k=>data[k]=DB.get(k,null));
   // 自定义分区内容
   DB.get('custom_navs',[]).forEach(c=>data['custom_'+c.key]=DB.get('custom_'+c.key,''));
@@ -1915,7 +2616,7 @@ function importData(input){
       const data=JSON.parse(e.target.result);
       if(data._app!=='PersonalOS'){alert('文件格式不正确');return}
       if(!confirm('导入将覆盖当前所有数据，确定继续？'))return;
-      const keys=['navs','custom_navs','tasks','daily_todos','inbox','study_tasks','life_records','mood_records'];
+      const keys=['navs','custom_navs','tasks','daily_todos','study_tasks','life_records','mood_records','books','pomo_records','pomo_settings','habits','habit_checkin'];
       keys.forEach(k=>{if(data[k]!==undefined&&data[k]!==null)DB.set(k,data[k])});
       if(data.custom_navs)data.custom_navs.forEach(c=>{if(data['custom_'+c.key]!==undefined)DB.set('custom_'+c.key,data['custom_'+c.key])});
       closeMask();renderAll();toast('导入成功');
@@ -1926,7 +2627,7 @@ function importData(input){
 function clearAllData(){
   if(!confirm('确定清空所有数据？此操作不可恢复。'))return;
   if(!confirm('再次确认：所有待办、记录、情绪数据都将删除。'))return;
-  const keys=['navs','custom_navs','tasks','daily_todos','inbox','study_tasks','life_records','mood_records','onboarded'];
+  const keys=['navs','custom_navs','tasks','daily_todos','study_tasks','life_records','mood_records','books','pomo_records','pomo_settings','habits','habit_checkin','onboarded'];
   keys.forEach(k=>localStorage.removeItem('pos_'+k));
   DB.get('custom_navs',[]).forEach(c=>localStorage.removeItem('pos_custom_'+c.key));
   closeMask();initData();renderAll();toast('已清空');
@@ -1957,7 +2658,7 @@ function finishOnboard(){DB.set('onboarded',true);closeMask()}
 let toastTimer;
 function toast(msg){
   let t=document.getElementById('toast');
-  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(58,55,51,.85);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:200;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap';document.body.appendChild(t)}
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(58,55,51,.9);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:200;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap';document.body.appendChild(t)}
   t.textContent=msg;t.style.opacity='1';
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>t.style.opacity='0',1800);
@@ -1980,9 +2681,11 @@ window.addTaskQuick=addTaskQuick;window.cycleTaskPriority=cycleTaskPriority;wind
 window.saveLife=saveLife;window.setRange=setRange;window.delLife=delLife;window.editLife=editLife;window.saveEditLife=saveEditLife;
 window.pickMood=pickMood;window.saveMoodNote=saveMoodNote;window.setMoodRange=setMoodRange;window.delMood=delMood;window.editMood=editMood;window.pickEditMood=pickEditMood;window.saveEditMood=saveEditMood;
 window.saveCustom=saveCustom;window.addNav=addNav;window.closeMask=closeMask;window.saveQuick=saveQuick;
-window.inboxToTask=inboxToTask;window.inboxToDaily=inboxToDaily;window.inboxArchive=inboxArchive;window.inboxDel=inboxDel;
 window.exportData=exportData;window.importData=importData;window.clearAllData=clearAllData;window.finishOnboard=finishOnboard;
 window.switchHot=switchHot;window.loadHot=loadHot;window.openNews=openNews;window.openExternal=openExternal;
+window.addBook=addBook;window.addBookQuick=addBookQuick;window.delBook=delBook;window.adjustProgress=adjustProgress;window.editBookInfo=editBookInfo;window.saveBookInfo=saveBookInfo;window.editBookPage=editBookPage;window.saveBookPage=saveBookPage;window.editBookNote=editBookNote;window.saveBookNote=saveBookNote;
+window.togglePomo=togglePomo;window.resetPomo=resetPomo;window.savePomoSettings=savePomoSettings;window.setPomoRange=setPomoRange;
+window.addHabit=addHabit;window.addHabitQuick=addHabitQuick;window.saveHabitQuick=saveHabitQuick;window.delHabit=delHabit;window.toggleHabit=toggleHabit;
 </script>
 </body>
 </html>
