@@ -753,9 +753,23 @@ const MODULES={
 };
 
 function initData(){
-  if(!DB.get('navs')) DB.set('navs',['home','study','work','life','mood','hot','read','pomo','habit']);
+  // 侧边栏：缺失则创建；否则自动补齐 v11 引入的三个模块（不影响用户已调整的顺序）
+  const defaultNavs=['home','study','work','life','mood','hot','read','pomo','habit'];
+  if(!DB.get('navs')){
+    DB.set('navs',defaultNavs);
+  }else{
+    const existing=DB.get('navs',[]);
+    let changed=false;
+    ['read','pomo','habit'].forEach(k=>{
+      if(!existing.includes(k)){existing.push(k);changed=true;}
+    });
+    if(changed) DB.set('navs',existing);
+  }
   if(!DB.get('tasks')) DB.set('tasks',[]);
   if(!DB.get('daily_todos')) DB.set('daily_todos',{});
+  if(!DB.get('daily_last_reset')) DB.set('daily_last_reset',todayStr());
+  if(!DB.get('study_history')) DB.set('study_history',{});
+  if(!DB.get('study_last_reset')) DB.set('study_last_reset',todayStr());
   if(!DB.get('study_tasks')){
     DB.set('study_tasks',[
       {id:1,name:'单词复习',review:'',done:false},
@@ -767,6 +781,14 @@ function initData(){
   if(!DB.get('mood_records')) DB.set('mood_records',[]);
   if(!DB.get('custom_navs')) DB.set('custom_navs',[]);
   if(!DB.get('books')) DB.set('books',[]);
+  // 兼容旧版单条 note 字段，迁移到 notes 数组
+  const books0=DB.get('books',[]);
+  let bookChanged=false;
+  books0.forEach(b=>{
+    if(b.note&&!b.notes){b.notes=[{text:b.note,time:b.lastReadAt||b.addedAt||todayStr()}];delete b.note;bookChanged=true;}
+    if(!b.notes){b.notes=[];bookChanged=true;}
+  });
+  if(bookChanged)DB.set('books',books0);
   if(!DB.get('pomo_records')) DB.set('pomo_records',[]);
   if(!DB.get('pomo_settings')) DB.set('pomo_settings',{work:25,break:5,longBreak:15,cyclesBeforeLongBreak:4});
   if(!DB.get('habits')) DB.set('habits',[]);
@@ -1055,18 +1077,6 @@ function renderHome(c){
   const daily=dailyMap[today]||[];
 
   let html=`
-    <div class="stats-grid">
-      <div class="stat-card todo"><span class="k">待办</span><span class="v">${tasks.length}</span></div>
-      <div class="stat-card done"><span class="k">已完成</span><span class="v">${done}</span></div>
-      <div class="stat-card undone"><span class="k">未完成</span><span class="v">${undone}</span></div>
-      <div class="stat-card rate"><span class="k">完成率</span>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="v">${rate}%</span>
-          <div class="rate-ring">${miniRing(rate)}</div>
-        </div>
-      </div>
-    </div>
-
     <!-- 习惯打卡 & 番茄钟 概览 -->
     ${renderOverview(today)}
 
@@ -1198,7 +1208,13 @@ function renderStudy(c){
   let html=`<div class="section-title" style="--accent:var(--c-study)">每日好句</div>
     <div class="quote-box">${q.t}<span class="author">— ${q.a}</span></div>`;
 
-  html+=`<div class="section-title" style="--accent:var(--c-study)">每日任务（可编辑 · 含复盘）</div>`;
+  // 每日任务进度
+  const doneCount=tasks.filter(t=>t.done).length;
+  const studyHistory=DB.get('study_history',{});
+  const histDays=Object.keys(studyHistory).sort();
+  const yest=histDays.length?studyHistory[histDays[histDays.length-1]]:[];
+  const totalRecords=(()=>{let n=0;for(const k in studyHistory)n+=studyHistory[k].length;return n;})();
+  html+=`<div class="section-title" style="--accent:var(--c-study)">每日任务（今日 ${doneCount}/${tasks.length} · 累计记录 ${totalRecords} 条）</div>`;
   tasks.forEach((t,i)=>{
     html+=`<div class="study-task">
       <div class="head">
@@ -1673,15 +1689,31 @@ function renderRead(c){
   const reading=books.filter(b=>b.progress<100);
   const done=books.filter(b=>b.progress>=100);
 
+  // 每本书独立配色，按书在数组中的位置循环取色
+  const bookColors=[
+    {main:'#595082',soft:'#D4D0E0'}, // 紫外光
+    {main:'#41644A',soft:'#C9D6C8'}, // 猎人绿
+    {main:'#C97B4E',soft:'#F5DCC4'}, // 赤陶橙
+    {main:'#A85878',soft:'#F0D5DD'}, // 玫瑰紫
+    {main:'#D9B07C',soft:'#F0E0C8'}, // 沙黄
+    {main:'#5A7A8A',soft:'#D0DCE2'}, // 烟青
+    {main:'#8A6E4E',soft:'#E8D8C4'}, // 摩卡棕
+    {main:'#6B7B3A',soft:'#D8DEC4'}, // 橄榄绿
+    {main:'#9A4A5A',soft:'#E8D0D4'}, // 酒红
+    {main:'#3A6A7A',soft:'#C8DDE4'}, // 孔雀蓝
+  ];
+  const getBookColor=(idx)=>bookColors[idx%bookColors.length];
+
   let html=`<div class="section-title" style="--accent:var(--c-read)">在读书目（${reading.length}）</div>`;
   if(!reading.length) html+=`<div class="card" style="--accent:var(--c-read)"><div class="empty">还没有在读书目，点击下方添加</div></div>`;
   reading.forEach((b,i)=>{
     const realIdx=books.indexOf(b);
+    const bc=getBookColor(realIdx);
     const pct=Math.min(100,Math.max(0,b.progress||0));
     const timeMark=b.startedAt?`<span style="color:var(--ink-3)">开始 · ${b.startedAt}</span>`:'';
-    const lastMark=b.lastReadAt?`<span style="color:var(--c-read)">最近 · ${b.lastReadAt}</span>`:'';
-    html+=`<div class="card" style="--accent:var(--c-read)">
-      <div class="card-h"><div class="t"><span class="dot" style="background:var(--c-read)"></span>${esc(b.title)}</div>
+    const lastMark=b.lastReadAt?`<span style="color:${bc.main}">最近 · ${b.lastReadAt}</span>`:'';
+    html+=`<div class="card" style="--accent:${bc.main}">
+      <div class="card-h"><div class="t"><span class="dot" style="background:${bc.main}"></span>${esc(b.title)}</div>
         <button class="mini-btn" onclick="delBook(${realIdx})" style="color:var(--c-pomo)">${ICONS.trash}</button></div>
       <div style="font-size:12px;color:var(--ink-2);margin-bottom:6px;line-height:1.6">
         <span>${esc(b.author||'未知作者')}</span>
@@ -1691,9 +1723,9 @@ function renderRead(c){
       ${(timeMark||lastMark)?`<div style="font-size:11px;display:flex;gap:10px;margin-bottom:8px">${timeMark}${lastMark}</div>`:''}
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
         <div style="flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden">
-          <div style="height:100%;width:${pct}%;background:var(--c-read);border-radius:4px;transition:width .3s"></div>
+          <div style="height:100%;width:${pct}%;background:${bc.main};border-radius:4px;transition:width .3s"></div>
         </div>
-        <span style="font-size:13px;font-weight:600;color:var(--c-read);min-width:36px;text-align:right">${pct}%</span>
+        <span style="font-size:13px;font-weight:600;color:${bc.main};min-width:36px;text-align:right">${pct}%</span>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
         <button class="mini-btn" onclick="adjustProgress(${realIdx},5)">+5%</button>
@@ -1702,7 +1734,13 @@ function renderRead(c){
         <button class="mini-btn" onclick="editBookPage(${realIdx})">页码</button>
         <button class="mini-btn" onclick="editBookNote(${realIdx})">${ICONS.review}笔记</button>
       </div>
-      ${b.note?`<div style="font-size:13px;color:var(--ink-2);line-height:1.6;background:var(--c-read-soft);border-radius:8px;padding:10px;border-left:3px solid var(--c-read)">${esc(b.note)}</div>`:''}
+            ${b.notes&&b.notes.length?`<div style="background:${bc.soft};border-radius:8px;padding:10px;border-left:3px solid ${bc.main};margin-bottom:6px">
+          ${b.notes.map((n,ni)=>`<div style="font-size:13px;color:var(--ink-2);line-height:1.6;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed var(--line)">
+            <div style="font-size:11px;color:var(--ink-3);margin-bottom:2px">${esc(n.time)}</div>
+            <div>${esc(n.text)}</div>
+            <button class="mini-btn" style="font-size:10px;padding:2px 6px;margin-top:4px" onclick="delBookNote(${realIdx},${ni})">删除</button>
+          </div>`).join('')}
+        </div>`:''}
     </div>`;
   });
 
@@ -1710,9 +1748,10 @@ function renderRead(c){
   if(done.length){
     done.forEach(b=>{
       const realIdx=books.indexOf(b);
+      const bc=getBookColor(realIdx);
       const doneMark=b.finishedAt?`<span style="color:var(--c-habit)">读完 · ${b.finishedAt}</span>`:'';
-      html+=`<div class="card" style="--accent:var(--c-read);opacity:.7">
-        <div class="card-h"><div class="t"><span class="dot" style="background:var(--c-habit)"></span>${esc(b.title)}</div>
+      html+=`<div class="card" style="--accent:${bc.main};opacity:.7">
+        <div class="card-h"><div class="t"><span class="dot" style="background:${bc.main}"></span>${esc(b.title)}</div>
           <button class="mini-btn" onclick="delBook(${realIdx})" style="color:var(--c-pomo)">${ICONS.trash}</button></div>
         <div style="font-size:12px;color:var(--ink-2);line-height:1.6">
           <span>${esc(b.author||'')}</span>
@@ -1800,16 +1839,35 @@ function saveBookPage(i){
 }
 function editBookNote(i){
   const b=DB.get('books',[]);
+  if(!b[i].notes)b[i].notes=[];
   openSheet(`<h3>阅读笔记 · ${esc(b[i].title||'')}</h3>
-    <textarea id="bookNote" style="min-height:120px" placeholder="记录感悟、摘要、金句…">${esc(b[i].note||'')}</textarea>
+    <div class="sub-h">每条笔记会自动记录时间（到分钟）。</div>
+    <textarea id="bookNote" style="min-height:80px" placeholder="写一条笔记…感悟、摘要、金句"></textarea>
     <div class="actions"><button class="btn cancel" onclick="closeMask()">取消</button>
-    <button class="btn primary" onclick="saveBookNote(${i})">保存</button></div>`);
+    <button class="btn primary" onclick="addBookNote(${i})">添加笔记</button></div>
+    ${b[i].notes.length?`<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+      <div style="font-size:12px;color:var(--ink-3);margin-bottom:8px">已有 ${b[i].notes.length} 条笔记</div>
+      ${b[i].notes.map((n,ni)=>`<div style="font-size:13px;color:var(--ink-2);line-height:1.6;margin-bottom:8px;padding:8px;background:var(--surface-2);border-radius:8px">
+        <div style="font-size:11px;color:var(--ink-3);margin-bottom:4px">${esc(n.time)}</div>
+        <div>${esc(n.text)}</div>
+      </div>`).join('')}
+    </div>`:''}`);
 }
-function saveBookNote(i){
+function addBookNote(i){
+  const t=document.getElementById('bookNote').value.trim();
+  if(!t){closeMask();return}
   const b=DB.get('books',[]);
-  b[i].note=document.getElementById('bookNote').value.trim();
+  if(!b[i].notes)b[i].notes=[];
+  const now=new Date();
+  const ts=`${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  b[i].notes.unshift({text:t,time:ts});
   b[i].lastReadAt=todayStr();
-  DB.set('books',b);closeMask();renderView();toast('已保存笔记');
+  DB.set('books',b);closeMask();renderView();toast('已添加笔记');
+}
+function delBookNote(i,ni){
+  const b=DB.get('books',[]);
+  if(b[i].notes)b[i].notes.splice(ni,1);
+  DB.set('books',b);renderView();
 }
 
 /* ---------- 番茄钟模块 ---------- */
@@ -2033,7 +2091,7 @@ function renderHabit(c){
           const isToday=di===6;
           return `<div style="flex:1;text-align:center">
             <div style="font-size:10px;color:var(--ink-3);margin-bottom:3px">${['日','一','二','三','四','五','六'][d.dow]}</div>
-            <div style="width:100%;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;${d.checked?'background:var(--c-habit);color:#fff':'background:var(--surface-2);color:var(--ink-3)'};${isToday?'box-shadow:0 0 0 2px var(--c-habit)':''}">${d.checked?'✓':'·'}</div>
+            <div onclick="toggleHabit(${i},'${d.date}')" style="width:100%;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;cursor:pointer;${d.checked?'background:var(--c-habit);color:#fff':'background:var(--surface-2);color:var(--ink-3)'};${isToday?'box-shadow:0 0 0 2px var(--c-habit)':''}">${d.checked?'✓':'·'}</div>
           </div>`;
         }).join('')}
       </div>
@@ -2054,7 +2112,8 @@ function renderHabit(c){
         <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">
           ${monthData.map(d=>{
             const intensity=d.checked?1:0;
-            return `<div style="aspect-ratio:1;border-radius:3px;${intensity?'background:var(--c-habit)':'background:var(--surface-2)'}"></div>`;
+            const isFuture=d.date>today;
+            return `<div onclick="${isFuture?'':`toggleHabit(${i},'${d.date}')`}" style="aspect-ratio:1;border-radius:3px;${intensity?'background:var(--c-habit)':'background:var(--surface-2)'};${isFuture?'opacity:.3':''};${isFuture?'':'cursor:pointer'}"></div>`;
           }).join('')}
         </div>
       </div>`;
@@ -2087,16 +2146,16 @@ function saveHabitQuick(){
   DB.set('habits',habits);closeMask();renderView();
 }
 function delHabit(i){if(!confirm('删除这个习惯？历史打卡记录将保留'))return;const h=DB.get('habits',[]);h.splice(i,1);DB.set('habits',h);renderView()}
-function toggleHabit(i){
+function toggleHabit(i,dateStr){
   const habits=DB.get('habits',[]);
   const h=habits[i];
   const checkin=DB.get('habit_checkin',{});
-  const today=todayStr();
+  const date=dateStr||todayStr();
   if(!checkin[h.key])checkin[h.key]={};
-  if(checkin[h.key][today]){
-    delete checkin[h.key][today];
+  if(checkin[h.key][date]){
+    delete checkin[h.key][date];
   }else{
-    checkin[h.key][today]=true;
+    checkin[h.key][date]=true;
   }
   DB.set('habit_checkin',checkin);
   renderView();
@@ -2133,12 +2192,13 @@ function getMonthCheckin(key,checkin){
   const firstDay=new Date(year,month,1);
   const startDow=firstDay.getDay();
   const daysInMonth=new Date(year,month+1,0).getDate();
+  const today=todayStr();
   const cells=[];
   // 填充月初空白
-  for(let i=0;i<startDow;i++)cells.push({checked:false,empty:true});
+  for(let i=0;i<startDow;i++)cells.push({checked:false,empty:true,date:''});
   for(let i=1;i<=daysInMonth;i++){
     const ds=`${year}-${String(month+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
-    cells.push({checked:!!map[ds]});
+    cells.push({checked:!!map[ds],date:ds});
   }
   // 补齐到整周
   while(cells.length%7!==0)cells.push({checked:false,empty:true});
@@ -2345,6 +2405,24 @@ function delTask(i){const t=DB.get('tasks',[]);t.splice(i,1);DB.set('tasks',t);r
 
 // 当日待办：同样支持优先级
 function addDaily(text){if(!text.trim())return;const map=DB.get('daily_todos',{});const today=todayStr();if(!map[today])map[today]=[];map[today].push({text:text.trim(),done:false,priority:''});DB.set('daily_todos',map);renderView()}
+// 每日归档：新的一天开始时，把昨日未完成的待办延续到今天
+function checkDailyReset(){
+  const today=todayStr();
+  const last=DB.get('daily_last_reset','');
+  if(last===today)return;
+  const map=DB.get('daily_todos',{});
+  if(last&&map[last]){
+    // 把昨日未完成的延续到今天
+    const undone=map[last].filter(t=>!t.done);
+    if(undone.length){
+      if(!map[today])map[today]=[];
+      map[today]=undone.concat(map[today]);
+    }
+    // 已完成的留在 last 那天作为历史记录（不删，方便回看）
+  }
+  DB.set('daily_todos',map);
+  DB.set('daily_last_reset',today);
+}
 function addDailyQuick(priority){
   const map=DB.get('daily_todos',{});const today=todayStr();
   if(!map[today])map[today]=[];
@@ -2382,6 +2460,29 @@ function addStudyQuick(){
 }
 function toggleStudy(i){const t=DB.get('study_tasks',[]);t[i].done=!t[i].done;DB.set('study_tasks',t);renderView()}
 function delStudy(i){const t=DB.get('study_tasks',[]);t.splice(i,1);DB.set('study_tasks',t);renderView()}
+// 每日重置：新的一天开始时把昨日已完成的任务存档，并把所有任务恢复为未完成
+function checkStudyReset(){
+  const today=todayStr();
+  const last=DB.get('study_last_reset','');
+  if(last===today)return;
+  const tasks=DB.get('study_tasks',[]);
+  // 归档：前一天完成的任务 + 写了复盘的任务（不管是否完成）
+  const toArchive=tasks.filter(t=>t.done||(t.review&&t.review.trim()));
+  if(toArchive.length){
+    const history=DB.get('study_history',{});
+    history[last]=(history[last]||[]).concat(toArchive.map(t=>({
+      name:t.name,
+      review:t.review||'',
+      done:!!t.done,
+      date:last
+    })));
+    DB.set('study_history',history);
+  }
+  // 第二天：所有任务恢复为未完成，清空复盘
+  tasks.forEach(t=>{t.done=false;t.review='';});
+  DB.set('study_tasks',tasks);
+  DB.set('study_last_reset',today);
+}
 function editStudyName(i){
   const el=document.querySelector(`.study-task .name[data-idx="${i}"]`);
   if(!el)return;
@@ -2627,7 +2728,7 @@ function importData(input){
 function clearAllData(){
   if(!confirm('确定清空所有数据？此操作不可恢复。'))return;
   if(!confirm('再次确认：所有待办、记录、情绪数据都将删除。'))return;
-  const keys=['navs','custom_navs','tasks','daily_todos','study_tasks','life_records','mood_records','books','pomo_records','pomo_settings','habits','habit_checkin','onboarded'];
+  const keys=['navs','custom_navs','tasks','daily_todos','daily_last_reset','study_tasks','study_history','study_last_reset','life_records','mood_records','books','pomo_records','pomo_settings','habits','habit_checkin','onboarded'];
   keys.forEach(k=>localStorage.removeItem('pos_'+k));
   DB.get('custom_navs',[]).forEach(c=>localStorage.removeItem('pos_custom_'+c.key));
   closeMask();initData();renderAll();toast('已清空');
@@ -2668,6 +2769,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 
 /* ===== 启动 ===== */
 initData();
+checkStudyReset();
+checkDailyReset();
 renderAll();
 if(!DB.get('onboarded',false)){
   setTimeout(showOnboarding,300);
@@ -2683,7 +2786,7 @@ window.pickMood=pickMood;window.saveMoodNote=saveMoodNote;window.setMoodRange=se
 window.saveCustom=saveCustom;window.addNav=addNav;window.closeMask=closeMask;window.saveQuick=saveQuick;
 window.exportData=exportData;window.importData=importData;window.clearAllData=clearAllData;window.finishOnboard=finishOnboard;
 window.switchHot=switchHot;window.loadHot=loadHot;window.openNews=openNews;window.openExternal=openExternal;
-window.addBook=addBook;window.addBookQuick=addBookQuick;window.delBook=delBook;window.adjustProgress=adjustProgress;window.editBookInfo=editBookInfo;window.saveBookInfo=saveBookInfo;window.editBookPage=editBookPage;window.saveBookPage=saveBookPage;window.editBookNote=editBookNote;window.saveBookNote=saveBookNote;
+window.addBook=addBook;window.addBookQuick=addBookQuick;window.delBook=delBook;window.adjustProgress=adjustProgress;window.editBookInfo=editBookInfo;window.saveBookInfo=saveBookInfo;window.editBookPage=editBookPage;window.saveBookPage=saveBookPage;window.editBookNote=editBookNote;window.addBookNote=addBookNote;window.delBookNote=delBookNote;
 window.togglePomo=togglePomo;window.resetPomo=resetPomo;window.savePomoSettings=savePomoSettings;window.setPomoRange=setPomoRange;
 window.addHabit=addHabit;window.addHabitQuick=addHabitQuick;window.saveHabitQuick=saveHabitQuick;window.delHabit=delHabit;window.toggleHabit=toggleHabit;
 </script>
